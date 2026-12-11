@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doom</title>
+<style>
+html, body { margin: 0; height: 100%; background: #000; color: #ccc; font-family: monospace; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+canvas { background: #000; width: min(100vw, 133.33vh); height: min(75vw, 100vh); outline: none; image-rendering: pixelated; }
+#status { position: fixed; top: 8px; left: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<div id="status">Loading...</div>
+<script>
+const canvas = document.getElementById("canvas");
+const status = document.getElementById("status");
+var Module = {
+    noInitialRun: true,
+    canvas,
+    print: () => {},
+    printErr: text => console.error(text),
+    preRun: () => {
+        Module.FS.createPreloadedFile("", "doom1.wad", "doom1.wad", true, true);
+        Module.FS.createPreloadedFile("", "default.cfg", "default.cfg", true, true);
+    },
+    onRuntimeInitialized: () => {
+        status.remove();
+        canvas.focus();
+        callMain(["-iwad", "doom1.wad", "-window", "-nogui", "-nomusic", "-config", "default.cfg"]);
+    }
+};
+canvas.addEventListener("click", () => canvas.focus());
+window.addEventListener("keydown", e => { if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault(); });
+</script>
+<script src="websockets-doom.js"></script>
+</body>
+</html>
